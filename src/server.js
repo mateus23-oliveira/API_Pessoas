@@ -79,9 +79,54 @@ const getBody = (req) =>
                     return send(res, 400, { erro: "id invalido"});
                 }
             }
+
+            //put pessoas/id (Atualizar pessoa)
+            if(req.url.startsWith === "/pessoas/" && req.method === "PUT"){
+                const partes = req.url.split("/");
+                const id = partes[2]
+
+                if(!id)  return send(res, 400, { erro: "id invalido"});
+                const body = await getBody(req);
+
+                if(!body) return send(res, 400, { erro: "JSON invalido!"});
+                const {nome, email} = body;
+
+                if (!nome || !email) return send(res, 400, { erro: "Nome e Email são obrigatorio"});
+                try{
+                    const Atualizado = await Pessoa.findByIdAndUpdate(id,
+                        {nome, email},
+                        {new: true, runValidators: true}
+                    );
+                    if(!Atualizado) return send(res, 404, { erro: "Nao encontrado"});
+                    return send(res, 200, {
+                        id: Atualizado._id.toString(),
+                        nome: Atualizado.nome,
+                        email: Atualizado.email,
+
+                    });
+                }catch{
+                    return send(res, 400, { erro: "id invalido"});
+                }
+            }
+             // Delete pessoas/id (deletando pessoa)
+            if(req.url.startsWith === "/pessoas/" && req.method === "DELETE"){
+                const partes = req.url.split("/");
+                const id = partes[2]
+
+                if(!id)  return send(res, 400, { erro: "id invalido"});
+                try {
+                    const removida = await Pessoa.findByIdAndDelete(id);
+                    if(!removida) return send(res, 404, { erro: "Nao encontrado"});
+                    return send(res, 200, {mensagem: "pessoa removida com susesso"})
+                    
+                } catch {
+                    return send(res, 400, { erro: "id invalido"});
+                }
+            }
+            
             send(res, 404, { erro: "erro ao criar"});
         })
         server.listen(port, () => console.log(`http://localhost: ${port}`))
     }
 
-    module.exports = { startServer}
+    module.exports = { startServer }
